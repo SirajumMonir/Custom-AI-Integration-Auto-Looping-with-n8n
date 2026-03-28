@@ -1,0 +1,162 @@
+{
+  "name": "Lead-Capture-Auto-Responder-AI",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "test-webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ee74b501-1802-4dc2-815d-4f9ed3238fd9",
+      "name": "Webhook",
+      "webhookId": "550dc528-29f9-4b6c-afae-a57bafe0ac3f"
+    },
+    {
+      "parameters": {
+        "fromEmail": "sirajummonir20@gmail.com",
+        "toEmail": "={{ $('Get row(s) in sheet').item.json.Email }}",
+        "subject": "Welcome to AutoMoto!",
+        "emailFormat": "=text",
+        "text": "={{ $json.choices[0].message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "9e223edf-b8e0-4cd8-a3fe-00a84ae3c54b",
+      "name": "Send an Email",
+      "webhookId": "e3b7c067-cf88-476f-8c9f-5a29db7dc0af",
+      "credentials": {
+        "smtp": {
+          "id": "mlAw1OAyhwHGwCTH",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"meta-llama/llama-3-8b-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Write a short, professional, and friendly welcome email for our new user named {{$json.Name}}. Welcome them warmly to AutoMoto. Tell them we are excited to have them and they can reach out to us if they need any help. Sign off as 'The AutoMoto Team'.Important: Provide only the email body. Do NOT include a subject line.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "a8022d63-bfa9-4fd1-bd82-bd5f4cec4404",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1PvEV6HWoLoQZ5AAipMbj2bNmLgyJG0F-86pzcmKYuKM",
+          "mode": "list",
+          "cachedResultName": "n8n Lead Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PvEV6HWoLoQZ5AAipMbj2bNmLgyJG0F-86pzcmKYuKM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PvEV6HWoLoQZ5AAipMbj2bNmLgyJG0F-86pzcmKYuKM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e9296be1-32aa-403f-8f62-53db0417044d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "R43roTpLFzxa4HNb",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3078285c-20c2-4184-8f4f-f93ed05dcb9d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7118959e1ad18fc85a3dafbee478e12e6dd7dc52dc2b23d0535b7764f79c7994"
+  },
+  "id": "FkfSY7CEXWemGc1f",
+  "tags": []
+}
